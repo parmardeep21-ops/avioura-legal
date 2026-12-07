@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avioura Legal Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact practice-management software for a small construction law firm
+   IDEA: the attorney's docket book: every matter, every date, nobody misses one
+   PICTURE: the working tool itself: deadline radar, matter timeline, calendar, chat, outbox
+   COLOUR and TYPE: Avioura brand: deep navy rail, royal blue to teal, white panels; Libre Franklin + Public Sans
+   LAYOUT: Avioura shell: left module rail, top search/alerts bar, module views, VJ assistant */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#111114);--panel:light-dark(#fff,#1b1b20);--ink:light-dark(#1b1b21,#ecebe7);--mute:light-dark(#5f5f69,#a2a2ac);--line:light-dark(#e3e1db,#2d2d35);--side:light-dark(#0e1f40,#0a1530);--brand:light-dark(#1f56a6,#5b92e4);--acc:light-dark(#1d9a86,#5fd6bd);--teal:#49c2a4;--soft:light-dark(#f7f6f3,#232329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Franklin",system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,34px);font-weight:800}h2{font-size:18px;font-weight:700}h3{font-size:15.5px}
+small,.mute{color:var(--mute);font-size:13px}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#e8eefb;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.logo{padding:6px 8px 14px;border-bottom:1px solid #ffffff1f}.logo img{display:block;width:100%;max-width:200px;height:auto}.logo i{font-style:normal;display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#0e1f40;background:linear-gradient(90deg,#5fb6e8,#49c2a4);padding:2px 10px;border-radius:99px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;padding:10px;border-radius:8px;font-weight:500;min-height:42px;white-space:nowrap}
+.side a:hover{background:#ffffff14}.side a.on{background:linear-gradient(90deg,#1f56a6,#2a8fb0);font-weight:700}
+.side svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{margin-left:auto;background:#fff;color:var(--side);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+.foot{margin-top:auto;font-size:12px;opacity:.7;padding:0 8px}
+.top{display:flex;gap:12px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top input{flex:1;max-width:460px}
+.bell{position:relative}.bell span{position:absolute;top:-6px;right:-6px;background:#c62828;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+.who{display:flex;gap:8px;align-items:center;margin-left:auto;font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1f56a6,#49c2a4);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.view{padding:24px;max-width:1300px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card>h2{margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.g2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.stack16>*+*{margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px) "Libre Franklin"}.kpi.alert{background:#b3261e;color:#fff;border-color:transparent}.kpi.alert small{color:#ffe3e3}
+.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.grow{flex:1 1 220px}.grow b{display:block;font-weight:600}
+.date{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+.pill{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.red{background:light-dark(#fde6e6,#4a1717);color:light-dark(#a51c1c,#ffb4b4)}
+.org{background:light-dark(#fff0dc,#45300f);color:light-dark(#9a5200,#ffcf8a)}
+.amb{background:light-dark(#fff8d6,#3b3510);color:light-dark(#7a6200,#f1df86)}
+.ok{background:light-dark(#e3f4ea,#143222);color:light-dark(#1e6b40,#9ee0b8)}
+.blu{background:light-dark(#e6eefc,#16264a);color:light-dark(#1d4fb0,#a9c4ff)}
+.btn{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--brand);color:#fff;border-color:transparent}.btn.s{min-height:32px;padding:0 10px;font-size:13.5px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%}
+textarea{min-height:170px;resize:vertical;line-height:1.45}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;flex:1 1 120px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f56a6,#49c2a4);border-radius:9px}
+.brow{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}.brow span:first-child{flex:0 0 46%}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--soft)}
+.drop.hot{border-color:var(--acc)}
+.note{background:light-dark(#fff8e6,#2f2814);border:1px solid light-dark(#f0dca8,#5a4a1f);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0;overflow-x:auto}
+.tabs button{border:0;background:none;font:inherit;font-weight:600;color:var(--mute);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--brand)}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mi{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font:inherit;color:inherit}
+.mi.on{border-color:var(--brand);box-shadow:inset 4px 0 0 var(--brand)}
+.mi b{display:block}
+.tl{position:relative;margin:6px 0 0 8px;padding-left:22px;border-left:2px solid var(--line)}
+.tli{position:relative;padding:4px 0 16px}
+.tli::before{content:"";position:absolute;left:-30px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:3px solid var(--mute)}
+.tli.dl::before{border-color:var(--brand)}.tli.hr::before{border-color:var(--acc)}.tli.dn::before{background:var(--mute)}.tli.past{opacity:.6}
+.tli.od::before{background:#c62828;border-color:#c62828}
+.now{position:relative;margin:2px 0 16px;font-size:12px;font-weight:700;color:var(--acc)}
+.now::before{content:"";position:absolute;left:-29px;top:5px;width:12px;height:12px;background:var(--acc);transform:rotate(45deg)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:220px}
+.day.today{border-color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+.day h3{font-size:13.5px;margin-bottom:8px}.day.we{background:var(--soft)}
+.ap{border-radius:8px;padding:7px 8px;margin-bottom:6px;font-size:13px;background:light-dark(#eef3fd,#1a2540);border-left:3px solid var(--acc)}
+.ap b{display:block;font-weight:700}.chip{font-size:12px;border-radius:6px;padding:4px 6px;margin-bottom:6px;background:light-dark(#fde9ec,#3e1820);color:light-dark(#8c1d30,#ffb3c0);font-weight:600}
+.chip.h{background:light-dark(#e8f0ff,#18264a);color:light-dark(#1d4fb0,#a9c4ff)}
+.chat{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);height:min(640px,calc(100vh - 190px));min-height:420px}
+.chs{border-right:1px solid var(--line);padding:10px;overflow-y:auto;background:var(--soft)}
+.chs p{margin:12px 6px 4px;font-size:12px;font-weight:700;color:var(--mute)}
+.chs button{display:flex;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:8px;border-radius:7px;cursor:pointer;gap:6px;align-items:center;min-height:38px}
+.chs button.on{background:var(--panel);font-weight:700}.chs .u{margin-left:auto;background:var(--brand);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;font-weight:700}
+.msgs{display:flex;flex-direction:column;min-height:0}
+.mhead{padding:12px 16px;border-bottom:1px solid var(--line)}
+.mbody{flex:1;overflow-y:auto;padding:14px 16px}
+.msg{display:flex;gap:10px;margin-bottom:14px}.msg p{margin:2px 0 0}.msg .sys{font-style:italic;color:var(--mute)}
+.mention{color:var(--acc);font-weight:700}
+.mform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.ob{border-top:1px solid var(--line);padding:12px 0}.ob:first-child{border-top:0}
+.ob pre{white-space:pre-wrap;font:14px/1.5 "Public Sans",sans-serif;background:var(--soft);padding:12px;border-radius:8px;margin:10px 0 0}
+.ob summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+.vjb{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#1f56a6,#49c2a4);color:#fff;border:0;font:800 18px "Libre Franklin";cursor:pointer;box-shadow:0 8px 24px #0004;z-index:20}
+.vj{position:fixed;right:20px;bottom:90px;width:min(380px,calc(100vw - 40px));height:min(480px,calc(100vh - 140px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0005;display:none;flex-direction:column;z-index:20}
+.vj.open{display:flex}.vj .mbody{font-size:14.5px}
+.vjq{background:var(--soft);border-radius:10px;padding:8px 10px;margin:0 0 10px auto;max-width:85%;width:fit-content}
+.vja{margin-bottom:12px}.vja ul{margin:4px 0;padding-left:18px}
+.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 4px}.sug button{font-size:12.5px;min-height:30px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.seg button{border:0;background:none;font:inherit;font-weight:600;color:var(--mute);padding:0 14px;min-height:38px;cursor:pointer}.seg button.on{background:linear-gradient(90deg,#1f56a6,#2a8fb0);color:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mdh{font-size:12.5px;font-weight:700;color:var(--mute);padding:0 4px}
+.mday{display:flex;flex-direction:column;gap:3px;text-align:left;min-height:118px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
+.mday:hover{border-color:var(--brand)}.mday.we{background:var(--soft)}.mday.out{opacity:.45}.mday.today{border-color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+.mnum{font-weight:700;font-size:13.5px}.mday.today .mnum{color:var(--brand)}.mday .chip,.mev{margin:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 5px;border-radius:5px}
+.mev{background:light-dark(#eef3fd,#1a2540);color:var(--ink)}.mday small{font-size:11.5px}
+@media(max-width:700px){.mday{min-height:58px;padding:4px}.mday .chip,.mev,.mday small{display:none}.mday:has(.chip,.mev)::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}.mgrid{gap:3px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.g2,.g2e{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;padding:8px;z-index:8;overflow-x:auto;gap:8px}.side nav{flex-direction:row}.logo i,.foot{display:none}.logo{flex:none;width:128px;padding:4px 6px;border:0}.side a{padding:8px 10px}.top{position:static;padding:10px 14px}.view{padding:16px 14px}.chat{grid-template-columns:minmax(0,1fr);height:auto}.chs{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.chs p{display:none}.chs button{width:auto;white-space:nowrap}.mbody{min-height:320px;max-height:55vh}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.f2{grid-template-columns:minmax(0,1fr)}.who span{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style></head><body>
+<div class="app">
+<aside class="side">
+ <div class="logo"><img src="logo-side.png" alt="Avioura Systems" width="509" height="96"><i>Legal edition</i></div>
+ <nav id="nav"></nav>
+ <div class="foot">Demo data. Hartwell &amp; Reyes LLP is a fictional firm.</div>
+</aside>
+<div class="main">
+ <header class="top">
+  <input id="q" type="search" placeholder="Search matters, clients, parties…" aria-label="Search matters">
+  <button class="btn bell" data-act="go" data-v="deadlines" aria-label="Deadline alerts">Alerts <span id="bellN"></span></button>
+  <div class="who"><div class="av">MS</div><span><b>Maria Santos</b><br><small>Partner</small></span></div>
+ </header>
+ <main class="view" id="view"></main>
+</div>
+</div>
+<button class="vjb" id="vjb" aria-label="Open VJ assistant">VJ</button>
+<section class="vj" id="vj" aria-label="VJ assistant">
+ <div class="mhead"><h3>VJ · Avioura assistant</h3><small>Ask about deadlines, schedule or a matter</small></div>
+ <div class="mbody" id="vjlog"></div>
+ <div class="sug"><button class="btn s" data-vj="What's overdue?">Overdue</button><button class="btn s" data-vj="What's due this week?">This week</button><button class="btn s" data-vj="Today's schedule">Today</button><button class="btn s" data-vj="Summarize M-1041">M-1041</button></div>
+ <form class="mform" id="vjf"><input id="vji" placeholder="Ask VJ…" autocomplete="off"><button class="btn pri">Ask</button></form>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=new Date();T.setHours(0,0,0,0);
+const D=n=>{const d=new Date(T);d.setDate(d.getDate()+n);return d};
+const add=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const dd=d=>Math.round((d-T)/864e5);
+const fmt=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const fmtY=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const roll=d=>{const r=new Date(d);let m=false;while(r.getDay()===0||r.getDay()===6){r.setDate(r.getDate()+1);m=true}return[r,m]};
+const nowT=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)};
+
+const P={ms:{n:'Maria Santos',r:'Partner',e:'msantos@hartwellreyes.demo'},jk:{n:'James Kim',r:'Associate',e:'jkim@hartwellreyes.demo'},ap:{n:'Aisha Patel',r:'Associate',e:'apatel@hartwellreyes.demo'},rd:{n:'Rob Duffy',r:'Paralegal',e:'rduffy@hartwellreyes.demo'}};
+const ini=id=>P[id]?P[id].n.split(' ').map(x=>x[0]).join(''):'AV';
+const ME='ms';
+
+let M=[
+{id:'M-1041',name:'Keystone Builders v. Riverside Development',client:'Keystone Builders LLC',ce:'office@keystonebuilders.demo',cat:'Mechanics lien / payment',jur:'PA',lead:'ms',team:['jk','rd'],stage:'Pre-filing',ev:[
+ {d:D(-173),t:'Last work performed on site',k:'m',done:1},{d:D(-21),t:'Formal 30-day notice of intent to file lien served',k:'d',done:1},{d:D(9),t:"File mechanics' lien claim (6 months from completion)",k:'d'},{d:D(14),t:"Settlement call with owner's counsel",k:'h'},{d:D(39),t:'Serve notice of lien filing on owner',k:'d'}]},
+{id:'M-1038',name:'Delaware Valley HVAC (water intrusion defect)',client:'Delaware Valley HVAC Inc.',ce:'legal@dvhvac.demo',cat:'Construction defect',jur:'NJ',lead:'jk',team:['ms','rd'],stage:'Pleadings',ev:[
+ {d:D(-32),t:'Complaint served on client',k:'m',done:1},{d:D(-25),t:'Defense tendered to insurer',k:'d',done:1},{d:D(3),t:'Answer due (35 days from service)',k:'d'},{d:D(5),t:'Joint site inspection, Building C',k:'h'},{d:D(18),t:'Retain building-envelope expert',k:'d'},{d:D(40),t:'Court-ordered mediation',k:'h'}]},
+{id:'M-1045',name:'Lopez Residence remodel (AIA contract review)',client:'Daniel & Rosa Lopez',ce:'lopezfamily@mail.demo',cat:'Contract drafting / review',jur:'NJ',lead:'ap',team:['ms'],stage:'Review',ev:[
+ {d:D(-2),t:'Documents received from client',k:'m',done:1},{d:D(1),t:'Redline returned to client',k:'d'},{d:D(6),t:'Final execution version',k:'d'}]},
+{id:'M-1029',name:'Tri-County Regional School bid protest',client:'Granite Ridge Contractors',ce:'bids@graniteridge.demo',cat:'Bid protest',jur:'NJ',lead:'ms',team:['ap'],stage:'Protest',ev:[
+ {d:D(-6),t:'Notice of award issued to competing bidder',k:'m',done:1},{d:D(-4),t:'OPRA request for bid documents',k:'d',done:1},{d:D(-1),t:'File bid protest with the Board',k:'d'},{d:D(6),t:'Protest hearing',k:'h'}]},
+{id:'M-1050',name:'Garcia v. Metro Staffing',client:'Metro Staffing Group',ce:'hr@metrostaffing.demo',cat:'Employment',jur:'NJ',lead:'ap',team:['rd'],stage:'Agency',ev:[
+ {d:D(-18),t:'EEOC charge received',k:'m',done:1},{d:D(-16),t:'Litigation hold sent to client',k:'d',done:1},{d:D(12),t:'Position statement due to EEOC',k:'d'}]},
+{id:'M-1033',name:'Shore Point Condo Assn. (delay claim)',client:'Shore Point Condominium Assn.',ce:'board@shorepoint.demo',cat:'Delay / change order claim',jur:'NJ',lead:'jk',team:['ms'],stage:'Notice',ev:[
+ {d:D(-5),t:'Delay event: steel delivery missed',k:'m',done:1},{d:D(0),t:'Written notice of delay claim under contract §8.3',k:'d'},{d:D(23),t:'Submit claim with time-impact analysis',k:'d'}]}];
+
+let A=[
+{d:D(0),s:'09:30',m:60,t:'Board consult: Shore Point delay claim',k:'Consultation',mt:'M-1033',who:['jk']},
+{d:D(0),s:'14:00',m:90,t:'Deposition prep: DV HVAC project manager',k:'Deposition prep',mt:'M-1038',who:['jk','ms']},
+{d:D(1),s:'11:00',m:60,t:'Redline walkthrough with the Lopez family',k:'Client meeting',mt:'M-1045',who:['ap']},
+{d:D(2),s:'10:00',m:120,t:'Site walk: Riverside project',k:'Site inspection',mt:'M-1041',who:['ms','rd']},
+{d:D(3),s:'15:30',m:30,t:'New client intake call',k:'Consultation',mt:'',who:['ap']},
+{d:D(7),s:'13:00',m:60,t:'Expert interview: envelope consultant',k:'Expert meeting',mt:'M-1038',who:['jk']}];
+
+let C={general:[{by:'rd',t:'8:12 AM',x:'Morning all. Riverside site walk is confirmed for Thursday at 10, so bring boots.'},{by:'ap',t:'8:20 AM',x:'Lopez redline is almost done. @Maria can you look at the indemnity clause before 3?'}],
+'M-1041':[{by:'jk',t:'Yesterday',x:"Pulled the pay apps. Unpaid balance with retainage is $212,880."},{by:'ms',t:'Yesterday',x:'Good. Lien claim needs to be filed well ahead of the 6-month date. Target is next Monday.'}],
+'M-1038':[{by:'jk',t:'9:01 AM',x:'Answer is due in 3 days. Draft is in the matter folder. @Rob please pull the warranty letters.'}],
+'M-1029':[{by:'ap',t:'Yesterday',x:'Protest brief is final and waiting for signature.'}],
+'dm-jk':[{by:'jk',t:'7:55 AM',x:'Do you want to attend the DV HVAC depo prep at 2?'}],'dm-ap':[],'dm-rd':[]};
+let UN={'M-1038':1,'dm-jk':1,general:2};
+
+let O=[
+{to:'jkim@hartwellreyes.demo, msantos@hartwellreyes.demo',subj:'Deadline reminder: Answer due (35 days from service) in 3 days',body:'Matter M-1038, Delaware Valley HVAC.\nAnswer due '+fmtY(D(3))+'.\n\nThis is an automated Avioura reminder. Reminder ladder: 30 / 14 / 7 / 3 / 1 days before.',st:'Queued',at:'Today 7:00 AM',cl:0},
+{to:'lopezfamily@mail.demo',subj:'Appointment confirmation: redline walkthrough',body:'Dear Mr. and Mrs. Lopez,\n\nThis confirms your meeting with Aisha Patel on '+fmt(D(1))+' at 11:00 AM.\n\nHartwell & Reyes LLP\n(sent from do-not-reply@avioura)',st:'Needs approval',at:'Yesterday',cl:1}];
+
+const CATS=[
+{n:'Mechanics lien / payment',kw:['lien','unpaid','payment','invoice','retainage','pay application','balance','owed','furnished'],lead:'ms',key:'Last day work or materials were furnished',
+ tpl:{NJ:[[90,'Lodge construction lien claim with county clerk (90 days from last work; residential projects follow a different process)'],[100,'Serve lien claim on owner and contractor (10 business days after lodging, confirm)'],[365,'Deadline to file suit to enforce the lien (1 year from last work, confirm)']],
+ PA:[[150,'Serve formal 30-day notice of intent to file (subcontractors)'],[180,"File mechanics' lien claim (6 months from completion)"],[210,'Serve notice of filing on owner (1 month after filing)']]}},
+{n:'Construction defect',kw:['defect','leak','water intrusion','crack','mold','workmanship','warranty','failure','collapse'],lead:'jk',key:'Date the complaint was served',
+ tpl:{NJ:[[7,'Tender defense to insurer(s)'],[10,'Litigation hold and site evidence preservation'],[35,'Answer due (35 days from service, NJ R. 4:6-1)'],[45,'Retain construction expert']],
+ PA:[[7,'Tender defense to insurer(s)'],[10,'Litigation hold and site evidence preservation'],[20,'Answer due (20 days from service, Pa.R.C.P. 1026)'],[45,'Retain construction expert']]}},
+{n:'Delay / change order claim',kw:['delay','change order','extension of time','schedule','liquidated damages','acceleration','critical path'],lead:'jk',key:'Date the delay event occurred',
+ tpl:{ALL:[[7,'Written notice of claim under contract (often 7–21 days, check the notice clause)'],[21,'Submit time-impact analysis'],[30,'Submit claim with cost backup'],[60,'Request for equitable adjustment or escalate under dispute clause']]}},
+{n:'Bid protest',kw:['bid','protest','award','rfp','low bidder','public contract','solicitation'],lead:'ms',key:'Date of notice of award',
+ tpl:{ALL:[[2,'Request bid documents (OPRA / Right-to-Know)'],[5,'File bid protest (check the solicitation, windows are short)'],[10,'Seek stay of contract award if needed']]}},
+{n:'Contract drafting / review',kw:['review','draft','aia','subcontract agreement','indemnification','redline','terms and conditions'],lead:'ap',key:'Date documents were received',
+ tpl:{ALL:[[3,'First-pass issues list to client'],[5,'Redline returned to client'],[10,'Final execution version']]}},
+{n:'Employment',kw:['termination','eeoc','discrimination','wage','harassment','fired','retaliation','overtime'],lead:'ap',key:'Date the charge or notice was received',
+ tpl:{ALL:[[2,'Send litigation hold to client'],[30,'Position statement / agency response due (confirm on the notice)']]}},
+{n:'Personal injury',kw:['injury','injured','accident','slip','fall','negligence','hospital','scaffold'],lead:'jk',key:'Date of incident',
+ tpl:{ALL:[[3,'Send evidence preservation letter'],[30,'Collect medical records'],[730,'Statute of limitations (2 years in NJ and PA)']]}},
+{n:'Real estate / lease',kw:['lease','tenant','landlord','eviction','closing','deed','title','easement'],lead:'ap',key:'Key date (notice or closing)',
+ tpl:{ALL:[[3,'Title and document review'],[10,'Attorney review period response (confirm)'],[30,'Closing or hearing target']]}}];
+const catOf=n=>CATS.find(c=>c.n===n)||CATS[0];
+
+let V='dashboard',SEL='M-1038',TAB='timeline',W=0,CM='week',MO=0,CH='general',QF='',DF={who:'all',win:'all'},BK={force:0};
+let INT={text:'',client:'',name:'',res:null,cat:'',jur:'NJ',key:iso(T),lead:'ms',file:''};
+
+const allEv=()=>M.flatMap(m=>m.ev.map((e,i)=>({m,e,i})));
+const openDl=()=>allEv().filter(x=>x.e.k==='d'&&!x.e.done).sort((a,b)=>a.e.d-b.e.d);
+function st(e){if(e.done)return['Done','ok'];const n=dd(e.d);if(n<0)return[`Overdue ${-n}d`,'red'];if(n===0)return['Due today','red'];if(n<=3)return[`In ${n}d`,'org'];if(n<=7)return[`In ${n}d`,'amb'];return[`In ${n}d`,''];}
+
+const ICON={dashboard:'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',intake:'M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4',matters:'M3 7h18v13H3zM8 7V4h8v3',deadlines:'M12 7v5l3 3M12 21a9 9 0 100-18 9 9 0 000 18z',calendar:'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4',messages:'M4 5h16v11H8l-4 4z',outbox:'M3 6h18v12H3zM3 7l9 7 9-7'};
+const NAMES={dashboard:'Command center',intake:'Case intake',matters:'Matters & timeline',deadlines:'Deadlines',calendar:'Calendar',messages:'Team chat',outbox:'Email center'};
+function nav(){
+ const od=openDl().filter(x=>dd(x.e.d)<=3).length,un=Object.values(UN).reduce((a,b)=>a+b,0),ap=O.filter(o=>o.st!=='Sent (demo)').length;
+ const b={deadlines:od,messages:un,outbox:ap};
+ $('#nav').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${V===k?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>${NAMES[k]}${b[k]?`<span class="badge">${b[k]}</span>`:''}</a>`).join('');
+ $('#bellN').textContent=od||'';
+}
+
+function dlRow(x,btns=1){const[l,c]=st(x.e);return`<div class="row"><span class="pill ${c}">${l}</span><div class="grow"><b>${esc(x.e.t)}</b><small>${x.m.id} · ${esc(x.m.name)} · ${P[x.m.lead].n}</small></div><span class="date">${fmt(x.e.d)}</span>${btns&&!x.e.done?`<button class="btn s" data-act="remind" data-m="${x.m.id}" data-i="${x.i}">Remind</button><button class="btn s" data-act="done" data-m="${x.m.id}" data-i="${x.i}">Mark done</button>`:''}</div>`}
+
+function vDash(){
+ const od=openDl(),over=od.filter(x=>dd(x.e.d)<0),today=od.filter(x=>dd(x.e.d)===0),wk=od.filter(x=>{const n=dd(x.e.d);return n>=0&&n<=7});
+ const ta=A.filter(a=>dd(a.d)===0).sort((a,b)=>a.s.localeCompare(b.s)),hr=allEv().filter(x=>x.e.k==='h'&&dd(x.e.d)===0);
+ const appr=O.filter(o=>o.st==='Needs approval').length;
+ const cats={};M.forEach(m=>cats[m.cat]=(cats[m.cat]||0)+1);const cmax=Math.max(...Object.values(cats));
+ const load=Object.keys(P).map(id=>[id,od.filter(x=>x.m.lead===id||x.m.team.includes(id)).length]);const lmax=Math.max(1,...load.map(l=>l[1]));
+ const title=over.length?`${over.length} deadline${over.length>1?'s':''} overdue, ${wk.length} due in the next 7 days`:`${wk.length} deadlines due in the next 7 days`;
+ return`<div class="head"><div><h1>${title}</h1><p>${T.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · Hartwell &amp; Reyes LLP · construction &amp; small-business practice</p></div><button class="btn pri" data-act="sweep">Run reminder sweep</button></div>
+ <div class="kpis">
+  <div class="kpi ${over.length?'alert':''}" data-act="go" data-v="deadlines"><small>Overdue</small><b>${over.length}</b><small>needs action now</small></div>
+  <div class="kpi" data-act="go" data-v="deadlines"><small>Due ≤ 7 days</small><b>${wk.length}</b><small>${today.length} due today</small></div>
+  <div class="kpi" data-act="go" data-v="calendar"><small>Appointments today</small><b>${ta.length}</b><small>${hr.length} hearings</small></div>
+  <div class="kpi" data-act="go" data-v="matters"><small>Active matters</small><b>${M.length}</b><small>${Object.keys(cats).length} practice areas</small></div>
+  <div class="kpi" data-act="go" data-v="outbox"><small>Emails to approve</small><b>${appr}</b><small>client-facing</small></div></div>
+ <div class="g2"><div class="card"><h2>Deadline radar <small>overdue first, then by date</small></h2>${od.slice(0,7).map(x=>dlRow(x)).join('')||'<div class="empty">Nothing open. Nice.</div>'}</div>
+ <div class="stack16"><div class="card"><h2>Today</h2>${ta.map(a=>`<div class="row"><span class="date"><b>${a.s}</b></span><div class="grow"><b>${esc(a.t)}</b><small>${esc(a.k)} · ${a.who.map(w=>P[w].n).join(', ')}</small></div></div>`).join('')||'<div class="empty">No appointments today.</div>'}</div>
+ <div class="card"><h2>Open deadlines by person</h2>${load.map(([id,n])=>`<div class="brow"><span>${P[id].n} <small>${P[id].r}</small></span><div class="bar"><i style="width:${n/lmax*100}%"></i></div><b>${n}</b></div>`).join('')}</div>
+ <div class="card"><h2>Matters by category</h2>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="brow"><span>${esc(k)}</span><div class="bar"><i style="width:${n/cmax*100}%"></i></div><b>${n}</b></div>`).join('')}</div></div></div>`;
+}
+
+function vIntake(){
+ return`<div class="head"><div><h1>Upload a case and Avioura sorts it</h1><p>Drop in a complaint, notice, contract or email. Avioura suggests the category, flags conflicts, builds the deadlines and alerts the team.</p></div></div>
+ <div class="g2e"><div class="card"><h2>1 · Case documents</h2>
+  <label class="drop" id="drop" for="file"><b>Drop a file or choose one</b><br><small>.txt and .eml are read in this demo. PDF and Word text extraction runs on the server in the full build. Paste the text below for those.</small><input id="file" type="file" hidden></label>
+  <small id="fname">${esc(INT.file)}</small>
+  <label for="itext">Case text</label><textarea id="itext" placeholder="Paste the complaint, notice of award, demand letter or client email…">${esc(INT.text)}</textarea>
+  <div class="f2"><div><label for="icl">Client</label><input id="icl" value="${esc(INT.client)}" placeholder="Client name"></div><div><label for="inm">Matter name</label><input id="inm" value="${esc(INT.name)}" placeholder="e.g. Client v. Adverse party"></div></div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" data-act="analyze">Analyze case</button><button class="btn" data-act="sample">Load sample complaint</button></div></div>
+ <div class="card" id="ires"></div></div>`;
+}
+function classify(t){
+ const s=t.toLowerCase();const sc=CATS.map(c=>{const hit=c.kw.filter(k=>s.includes(k));return{n:c.n,hit,sc:hit.length}}).sort((a,b)=>b.sc-a.sc);
+ const tot=sc.reduce((a,b)=>a+b.sc,0);
+ const pa=(s.match(/pennsylvania|common pleas|\bpa\b/g)||[]).length,nj=(s.match(/new jersey|\bn\.?j\.?\b|superior court/g)||[]).length;
+ let key='';const m1=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);const MO='january|february|march|april|may|june|july|august|september|october|november|december';const m2=t.match(new RegExp(`(${MO})\\s+(\\d{1,2}),\\s*(\\d{4})`,'i'));
+ if(m1)key=iso(new Date(+m1[3],+m1[1]-1,+m1[2]));else if(m2)key=iso(new Date(+m2[3],MO.split('|').indexOf(m2[1].toLowerCase()),+m2[2]));
+ const amt=(t.match(/\$[\d,]+(\.\d\d)?/)||[''])[0];
+ return{sc,tot,jur:pa>nj?'PA':'NJ',key,amt};
+}
+function genDl(){
+ const c=catOf(INT.cat),tp=c.tpl[INT.jur]||c.tpl.ALL,k=pIso(INT.key);
+ const out=[{d:T,t:'Conflict check cleared',fixed:1},{d:roll(add(T,3))[0],t:'Engagement letter signed and returned',fixed:1}];
+ tp.forEach(([n,t])=>{const[r,mv]=roll(add(k,n));out.push({d:r,t,mv})});
+ return out.sort((a,b)=>a.d-b.d);
+}
+function conflicts(){
+ const nm=(INT.client+' '+INT.name).toLowerCase();if(!nm.trim())return null;
+ const words=nm.split(/[^a-z]+/).filter(w=>w.length>4&&!['construction','builders','company','group','development'].includes(w));
+ return M.filter(m=>words.some(w=>(m.client+' '+m.name).toLowerCase().includes(w)));
+}
+function rRes(){
+ const el=$('#ires');if(!el)return;
+ if(!INT.res){el.innerHTML=`<h2>2 · Avioura's read</h2><div class="empty"><b>Nothing analyzed yet.</b><br>Load the sample complaint to see the full flow: category, conflict check, deadlines, team alerts.</div>`;return;}
+ const r=INT.res,top=r.sc.slice(0,3),dl=genDl(),cf=conflicts(),c=catOf(INT.cat);
+ el.innerHTML=`<h2>2 · Avioura's read <span class="pill blu">${r.tot?Math.round(r.sc[0].sc/r.tot*100)+'% match':'Manual review'}</span></h2>
+ ${top.map(x=>`<div class="brow"><span>${esc(x.n)}</span><div class="bar"><i style="width:${r.tot?x.sc/r.tot*100:0}%"></i></div><small>${x.hit.slice(0,3).map(esc).join(', ')||'–'}</small></div>`).join('')}
+ ${r.amt?`<p class="mute" style="margin:8px 0 0">Amount found in document: <b>${esc(r.amt)}</b></p>`:''}
+ <div class="f2"><div><label for="icat">Category</label><select id="icat">${CATS.map(x=>`<option ${x.n===INT.cat?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
+ <div><label for="ijur">Jurisdiction</label><select id="ijur"><option ${INT.jur==='NJ'?'selected':''} value="NJ">New Jersey</option><option ${INT.jur==='PA'?'selected':''} value="PA">Pennsylvania</option></select></div>
+ <div><label for="ikey">${esc(c.key)}</label><input id="ikey" type="date" value="${INT.key}"></div>
+ <div><label for="ilead">Lead attorney</label><select id="ilead">${Object.keys(P).filter(k=>k!=='rd').map(k=>`<option value="${k}" ${k===INT.lead?'selected':''}>${P[k].n}</option>`).join('')}</select></div></div>
+ <div class="${cf&&cf.length?'note':'pill ok'}" style="margin-top:12px;display:inline-block">${cf===null?'Add a client name to run the conflict check':cf.length?`Possible conflict: name overlaps with ${cf.map(m=>m.id).join(', ')}. Partner review needed.`:`Conflict check: no match across ${M.length} open matters`}</div>
+ <h3 style="margin:16px 0 4px">3 · Deadlines Avioura will calendar</h3>
+ ${dl.map(x=>{const n=dd(x.d);return`<div class="row"><span class="date">${fmtY(x.d)}</span><div class="grow"><b>${esc(x.t)}</b>${x.mv?'<small>Fell on a weekend, moved to Monday</small>':''}</div><span class="pill ${n<0?'red':n<=7?'org':''}">${n<0?'Already passed':n===0?'Today':'In '+n+'d'}</span></div>`}).join('')}
+ <h3 style="margin:16px 0 4px">4 · Who gets notified</h3>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input type="checkbox" id="n1" checked style="width:auto;min-height:0"> Lead attorney and team: assignment and deadline list</label>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input type="checkbox" id="n2" checked style="width:auto;min-height:0"> Client welcome email (held for attorney approval)</label>
+ <button class="btn pri" style="margin-top:14px;width:100%" data-act="create">Create matter and calendar ${dl.length} deadlines</button>
+ <div class="note">These are demo rules to start from. An attorney must confirm each deadline against the contract, the court rules and the statute before anyone relies on it.</div>`;
+}
+
+function vMatters(){
+ const list=M.filter(m=>!QF||(m.id+m.name+m.client+m.cat).toLowerCase().includes(QF.toLowerCase()));
+ if(!M.find(m=>m.id===SEL))SEL=M[0].id;const m=M.find(x=>x.id===SEL);
+ const ev=[...m.ev].sort((a,b)=>a.d-b.d);const nxt=ev.find(e=>!e.done&&e.k==='d');
+ let tl='',placed=false;ev.forEach(e=>{if(!placed&&dd(e.d)>=0){tl+=`<div class="now">Today · ${fmt(T)}</div>`;placed=true}const[l,c]=st(e);const od=!e.done&&dd(e.d)<0;
+  tl+=`<div class="tli ${e.k==='d'?'dl':e.k==='h'?'hr':''} ${e.done?'dn':''} ${dd(e.d)<0&&!od?'past':''} ${od?'od':''}"><small>${fmtY(e.d)} · ${e.k==='d'?'Deadline':e.k==='h'?'Hearing / meeting':'Milestone'}</small><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(e.t)}</b>${e.k!=='m'?`<span class="pill ${c}">${l}</span>`:''}</div></div>`});
+ if(!placed)tl+=`<div class="now">Today · ${fmt(T)}</div>`;
+ const dls=m.ev.map((e,i)=>({m,e,i})).filter(x=>x.e.k==='d').sort((a,b)=>a.e.d-b.e.d);
+ const body=TAB==='timeline'?`<div class="tl">${tl}</div>`:TAB==='deadlines'?(dls.map(x=>dlRow(x)).join('')||'<div class="empty">No deadlines.</div>')+`<form id="adddl" class="f2" style="margin-top:12px"><div><label for="ndt">New deadline</label><input id="ndt" required placeholder="e.g. Serve discovery responses"></div><div><label for="ndd">Due date</label><input id="ndd" type="date" required value="${iso(D(14))}"></div><button class="btn" style="margin-top:10px">Add deadline</button></form>`
+ :`<table><tbody><tr><td class="mute">Client</td><td><b>${esc(m.client)}</b><br><small>${esc(m.ce)}</small></td></tr><tr><td class="mute">Lead</td><td>${P[m.lead].n}</td></tr><tr><td class="mute">Team</td><td>${m.team.map(t=>P[t].n).join(', ')}</td></tr><tr><td class="mute">Category</td><td>${esc(m.cat)} · ${m.jur}</td></tr><tr><td class="mute">Stage</td><td>${esc(m.stage)}</td></tr></tbody></table><button class="btn" style="margin-top:12px" data-act="chat" data-c="${m.id}">Open matter chat</button>`;
+ return`<div class="head"><div><h1>Matters &amp; timeline</h1><p>${M.length} active matters. Pick one to see its timeline, deadlines and team.</p></div><button class="btn pri" data-act="go" data-v="intake">New matter</button></div>
+ <div class="g2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)"><div class="mlist">${list.map(x=>{const n=x.ev.filter(e=>e.k==='d'&&!e.done).sort((a,b)=>a.d-b.d)[0];const[l,c]=n?st(n):['Clear','ok'];return`<button class="mi ${x.id===SEL?'on':''}" data-act="sel" data-m="${x.id}"><small>${x.id} · ${esc(x.cat)}</small><b>${esc(x.name)}</b><span class="pill ${c}">${l}</span> <small>${n?esc(n.t.slice(0,38))+'…':''}</small></button>`}).join('')||'<div class="empty">No matter matches your search.</div>'}</div>
+ <div class="card"><small>${m.id} · ${esc(m.cat)} · ${m.jur}</small><h2 style="margin:4px 0 6px;font-size:22px">${esc(m.name)}</h2>${nxt?`<span class="pill ${st(nxt)[1]}">Next: ${esc(nxt.t)} · ${fmt(nxt.d)}</span>`:'<span class="pill ok">No open deadlines</span>'}
+ <div class="tabs" role="tablist">${[['timeline','Timeline'],['deadlines','Deadlines'],['team','Team & client']].map(([k,l])=>`<button role="tab" class="${TAB===k?'on':''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>${body}</div></div>`;
+}
+
+function vDeadlines(){
+ let l=openDl();if(DF.who!=='all')l=l.filter(x=>x.m.lead===DF.who||x.m.team.includes(DF.who));
+ if(DF.win!=='all')l=l.filter(x=>dd(x.e.d)<=+DF.win);
+ return`<div class="head"><div><h1>Firm docket</h1><p>Every open deadline across every matter. Reminders go out automatically at 30, 14, 7, 3 and 1 days before, and again daily once overdue.</p></div><button class="btn pri" data-act="sweep">Run reminder sweep</button></div>
+ <div class="card"><div class="filters"><select id="fw" aria-label="Person"><option value="all">Everyone</option>${Object.keys(P).map(k=>`<option value="${k}" ${DF.who===k?'selected':''}>${P[k].n}</option>`).join('')}</select><select id="fn" aria-label="Window"><option value="all">Any date</option>${[['0','Overdue + today'],['7','Next 7 days'],['30','Next 30 days']].map(([v,t])=>`<option value="${v}" ${DF.win===v?'selected':''}>${t}</option>`).join('')}</select></div>
+ <table class="stack"><thead><tr><th>Status</th><th>Due</th><th>Deadline</th><th>Matter</th><th>Lead</th><th></th></tr></thead><tbody>${l.map(x=>{const[s,c]=st(x.e);return`<tr><td><span class="pill ${c}">${s}</span></td><td class="date">${fmtY(x.e.d)}</td><td><b>${esc(x.e.t)}</b></td><td>${x.m.id}<br><small>${esc(x.m.name)}</small></td><td>${P[x.m.lead].n}</td><td><button class="btn s" data-act="remind" data-m="${x.m.id}" data-i="${x.i}">Remind</button> <button class="btn s" data-act="done" data-m="${x.m.id}" data-i="${x.i}">Done</button></td></tr>`}).join('')}</tbody></table>${l.length?'':'<div class="empty">No deadlines match these filters.</div>'}</div>`;
+}
+
+function vCal(){
+ const ev=allEv().filter(x=>x.e.k!=='m'&&!x.e.done);
+ const toggle=`<div class="seg" role="group" aria-label="Calendar view"><button class="${CM==='week'?'on':''}" data-act="cm" data-m="week">Week</button><button class="${CM==='month'?'on':''}" data-act="cm" data-m="month">Month</button></div>`;
+ const navb=`<div style="display:flex;gap:6px;flex-wrap:wrap">${toggle}<button class="btn" data-act="wk" data-d="-1">‹ Prev</button><button class="btn" data-act="wk" data-d="0">${CM==='week'?'This week':'This month'}</button><button class="btn" data-act="wk" data-d="1">Next ›</button></div>`;
+ let grid,sub;
+ if(CM==='month'){
+  const first=new Date(T.getFullYear(),T.getMonth()+MO,1),start=add(first,-((first.getDay()+6)%7)),last=new Date(first.getFullYear(),first.getMonth()+1,0);
+  const n=Math.ceil((((first.getDay()+6)%7)+last.getDate())/7)*7;const cells=[...Array(n)].map((_,i)=>add(start,i));
+  const mDl=ev.filter(x=>x.e.k==='d'&&x.e.d>=first&&x.e.d<=last).length,mAp=A.filter(a=>a.d>=first&&a.d<=last).length;
+  sub=`${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})} · ${mDl} deadline${mDl===1?'':'s'} and ${mAp} appointment${mAp===1?'':'s'} this month. Click a day to open its week.`;
+  grid=`<div class="mgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="mdh">${d}</div>`).join('')}${cells.map(d=>{const di=dd(d),out=d.getMonth()!==first.getMonth(),we=d.getDay()===0||d.getDay()===6;
+   const items=[...ev.filter(x=>dd(x.e.d)===di).map(x=>`<div class="chip ${x.e.k==='h'?'h':''}">${x.e.k==='h'?'Hearing':'Due'}: ${esc(x.e.t)}</div>`),...A.filter(a=>dd(a.d)===di).sort((a,b)=>a.s.localeCompare(b.s)).map(a=>`<div class="mev">${a.s} ${esc(a.t)}</div>`)];
+   return`<button class="mday ${di===0?'today':''} ${out?'out':''} ${we?'we':''}" data-act="mday" data-n="${di}" aria-label="${fmtY(d)}, ${items.length} items"><span class="mnum">${d.getDate()}</span>${items.slice(0,3).join('')}${items.length>3?`<small>+${items.length-3} more</small>`:''}</button>`}).join('')}</div>`;
+ }else{
+  const base=new Date(T);base.setDate(base.getDate()-((base.getDay()+6)%7)+W*7);const days=[...Array(7)].map((_,i)=>add(base,i));
+  sub=`Week of ${fmtY(base)}. Court deadlines and hearings from every matter show up here next to client appointments.`;
+  grid=`<div class="week">${days.map(d=>{const di=dd(d),we=d.getDay()===0||d.getDay()===6;return`<div class="day ${di===0?'today':''} ${we?'we':''}"><h3>${d.toLocaleDateString('en-US',{weekday:'short'})} ${d.getDate()}</h3>${ev.filter(x=>dd(x.e.d)===di).map(x=>`<div class="chip ${x.e.k==='h'?'h':''}">${x.e.k==='h'?'Hearing':'Due'}: ${esc(x.e.t.slice(0,44))}</div>`).join('')}${A.filter(a=>dd(a.d)===di).sort((a,b)=>a.s.localeCompare(b.s)).map(a=>`<div class="ap"><b>${a.s} · ${a.m}m</b>${esc(a.t)}<br><small>${a.who.map(ini).join(', ')}</small></div>`).join('')}</div>`}).join('')}</div>`;
+ }
+ return`<div class="head"><div><h1>Calendar &amp; scheduling</h1><p>${sub}</p></div>${navb}</div>
+ ${grid}
+ <div class="card" style="margin-top:16px"><h2>Book an appointment</h2><form id="book"><div class="f2"><div><label for="bt">Title</label><input id="bt" required placeholder="e.g. Initial consult: change order dispute"></div>
+ <div><label for="bk">Type</label><select id="bk">${['Consultation','Client meeting','Site inspection','Deposition','Mediation','Court hearing','Expert meeting'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div><label for="bm">Matter</label><select id="bm"><option value="">No matter (new client)</option>${M.map(m=>`<option value="${m.id}">${m.id} · ${esc(m.name.slice(0,40))}</option>`).join('')}</select></div>
+ <div><label for="bd">Date</label><input id="bd" type="date" required value="${iso(D(1))}"></div>
+ <div><label for="bs">Start</label><input id="bs" type="time" required value="14:00"></div><div><label for="bdu">Length</label><select id="bdu"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></div></div>
+ <label>Attendees</label><div style="display:flex;gap:14px;flex-wrap:wrap">${Object.keys(P).map(k=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-weight:500"><input type="checkbox" name="bw" value="${k}" ${k===ME?'checked':''} style="width:auto;min-height:0">${P[k].n}</label>`).join('')}</div>
+ <div id="bkmsg"></div><button class="btn pri" style="margin-top:14px">Check conflicts and book</button></form></div>`;
+}
+
+function vChat(){
+ const chans=[['general','# general']].concat(M.map(m=>[m.id,'# '+m.id+' '+m.client.split(' ')[0]]));const dms=['jk','ap','rd'].map(k=>['dm-'+k,P[k].n]);
+ const ms=C[CH]||[];const title=CH==='general'?'# general · whole firm':CH.startsWith('dm-')?P[CH.slice(3)].n:'# '+CH+' · '+(M.find(m=>m.id===CH)||{}).name;
+ const fmtx=s=>esc(s).replace(/@(\w+)/g,'<span class="mention">@$1</span>');
+ return`<div class="head"><div><h1>Team chat</h1><p>Internal only. Every matter gets its own channel automatically, and @mentions alert that person.</p></div></div>
+ <div class="chat"><div class="chs"><p>Channels</p>${chans.map(([k,l])=>`<button class="${CH===k?'on':''}" data-act="chat" data-c="${k}">${esc(l)}${UN[k]?`<span class="u">${UN[k]}</span>`:''}</button>`).join('')}<p>Direct messages</p>${dms.map(([k,l])=>`<button class="${CH===k?'on':''}" data-act="chat" data-c="${k}">${esc(l)}${UN[k]?`<span class="u">${UN[k]}</span>`:''}</button>`).join('')}</div>
+ <div class="msgs"><div class="mhead"><h3>${esc(title)}</h3></div><div class="mbody" id="mb">${ms.map(m=>m.by==='sys'?`<div class="msg"><div class="av" style="background:var(--mute)">AV</div><div><b>Avioura</b> <small>${m.t}</small><p class="sys">${fmtx(m.x)}</p></div></div>`:`<div class="msg"><div class="av">${ini(m.by)}</div><div><b>${P[m.by].n}</b> <small>${m.t}</small><p>${fmtx(m.x)}</p></div></div>`).join('')||'<div class="empty">No messages yet. Say hello.</div>'}</div>
+ <form class="mform" id="cf"><input id="ci" placeholder="Message ${esc(title.split(' · ')[0])}…" autocomplete="off"><button class="btn pri">Send</button></form></div></div>`;
+}
+
+function vOut(){
+ return`<div class="head"><div><h1>Email center</h1><p>Every email Avioura generates waits here. Internal reminders send automatically. Client-facing emails wait for an attorney's approval. In production these go from a do-not-reply address. This demo does not send real email.</p></div><button class="btn pri" data-act="sendall">Send all internal</button></div>
+ <div class="card">${O.map((o,i)=>`<details class="ob"><summary><span class="pill ${o.st==='Needs approval'?'org':o.st==='Queued'?'blu':'ok'}">${o.st}</span><div class="grow"><b>${esc(o.subj)}</b><small>To: ${esc(o.to)} · ${esc(o.at)}</small></div></summary><pre>${esc(o.body)}</pre><div style="display:flex;gap:8px;margin-top:8px">${o.st!=='Sent (demo)'?`<button class="btn s pri" data-act="send" data-i="${i}">${o.cl?'Approve and send':'Send now'}</button>`:''}<button class="btn s" data-act="del" data-i="${i}">Discard</button></div></details>`).join('')||'<div class="empty">Outbox is empty.</div>'}</div>`;
+}
+
+function render(){
+ nav();const v=$('#view');
+ v.innerHTML=V==='dashboard'?vDash():V==='intake'?vIntake():V==='matters'?vMatters():V==='deadlines'?vDeadlines():V==='calendar'?vCal():V==='messages'?vChat():vOut();
+ if(V==='intake')rRes();
+ if(V==='messages'){UN[CH]=0;nav();const mb=$('#mb');if(mb)mb.scrollTop=mb.scrollHeight}
+}
+const go=v=>{if(location.hash!=='#'+v)location.hash=v;else{V=v;render()}};
+const route=()=>{const h=location.hash.slice(1);V=NAMES[h]?h:'dashboard';render();window.scrollTo(0,0)};
+addEventListener('hashchange',route);
+
+function remind(m,e){O.unshift({to:[m.lead,...m.team].map(k=>P[k].e).join(', '),subj:`Deadline reminder: ${e.t} · ${dd(e.d)<0?'OVERDUE':fmt(e.d)}`,body:`Matter ${m.id}, ${m.name}\nDeadline: ${e.t}\nDue: ${fmtY(e.d)} (${st(e)[0]})\nLead: ${P[m.lead].n}\n\nThis is an automated Avioura reminder. Mark it done in Avioura once it is filed or served.`,st:'Queued',at:'Today '+nowT(),cl:0})}
+function sweep(){let n=0;openDl().forEach(x=>{const d=dd(x.e.d);if(d<0||[0,1,3,7,14,30].includes(d)){remind(x.m,x.e);n++}});toast(`${n} reminder email${n===1?'':'s'} queued in the Email center`);render()}
+
+document.addEventListener('click',ev=>{
+ const vq=ev.target.closest('[data-vj]');if(vq){ask(vq.dataset.vj);return}
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ const mm=()=>M.find(m=>m.id===b.dataset.m);
+ if(a==='go')go(b.dataset.v);
+ else if(a==='remind'){const m=mm();remind(m,m.ev[+b.dataset.i]);toast('Reminder queued to '+P[m.lead].n+' and team');render()}
+ else if(a==='done'){const m=mm();const e=m.ev[+b.dataset.i];e.done=1;(C[m.id]=C[m.id]||[]).push({by:'sys',t:nowT(),x:`${P[ME].n} marked done: ${e.t}`});toast('Marked done and logged in the matter chat');render()}
+ else if(a==='sweep')sweep();
+ else if(a==='sel'){SEL=b.dataset.m;render()}
+ else if(a==='tab'){TAB=b.dataset.t;render()}
+ else if(a==='wk'){const d=+b.dataset.d;if(CM==='month')MO=d===0?0:MO+d;else W=d===0?0:W+d;render()}
+ else if(a==='cm'){CM=b.dataset.m;render()}
+ else if(a==='mday'){const n=+b.dataset.n;W=Math.floor((n+((T.getDay()+6)%7))/7);CM='week';render()}
+ else if(a==='chat'){CH=b.dataset.c;if(!C[CH])C[CH]=[];go('messages');render()}
+ else if(a==='send'){O[+b.dataset.i].st='Sent (demo)';toast('Marked as sent (demo only, no real email)');render()}
+ else if(a==='del'){O.splice(+b.dataset.i,1);render()}
+ else if(a==='sendall'){let n=0;O.forEach(o=>{if(o.st==='Queued'){o.st='Sent (demo)';n++}});toast(n+' internal emails marked sent');render()}
+ else if(a==='sample'){const d=D(-49);INT.text=`COMPLAINT · Court of Common Pleas of Bucks County, Pennsylvania.\nPlaintiff Allegheny Mechanical Inc., an HVAC subcontractor, furnished labor and materials for the Newtown Commons medical office building. Plaintiff last performed work on ${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}. The general contractor, Brightline Construction, has failed to pay invoices totaling $186,400, including retainage, despite approved pay applications. Plaintiff demands the unpaid balance and reserves its right to file a mechanics' lien against the property.`;INT.client='Allegheny Mechanical Inc.';INT.name='Allegheny Mechanical v. Brightline Construction';INT.file='';render();analyze()}
+ else if(a==='analyze')analyze();
+ else if(a==='create')create();
+ else if(a==='force'){BK.force=1;$('#book').requestSubmit()}
+});
+function readInt(){const t=$('#itext');if(t){INT.text=t.value;INT.client=$('#icl').value.trim();INT.name=$('#inm').value.trim()}}
+function analyze(){readInt();if(!INT.text.trim()){toast('Paste case text or load the sample first');return}const r=classify(INT.text);INT.res=r;INT.cat=r.sc[0].n;INT.jur=r.jur;if(r.key)INT.key=r.key;INT.lead=catOf(INT.cat).lead;rRes()}
+function create(){
+ readInt();const dl=genDl(),id='M-'+(1051+M.length-6),c=catOf(INT.cat);
+ const name=INT.name||(INT.client?INT.client+' matter':'New matter '+id),team=Object.keys(P).filter(k=>k!==INT.lead&&(k==='rd'||k==='ms')).slice(0,2);
+ const m={id,name,client:INT.client||'New client',ce:'client@email.demo',cat:INT.cat,jur:INT.jur,lead:INT.lead,team,stage:'Intake',ev:[{d:pIso(INT.key),t:c.key,k:'m',done:dd(pIso(INT.key))<=0?1:0},...dl.map((x,i)=>({d:x.d,t:x.t,k:'d',done:i===0?1:0}))]};
+ M.push(m);C[id]=[{by:'sys',t:nowT(),x:`Matter opened by ${P[ME].n}. Category: ${INT.cat} (${INT.jur}). ${dl.length} deadlines calendared. Lead: @${P[INT.lead].n.split(' ')[0]}`}];UN[id]=1;
+ if($('#n1').checked)O.unshift({to:[INT.lead,...team].map(k=>P[k].e).join(', '),subj:`New matter assigned: ${id} ${name}`,body:`You are on a new matter.\n\n${id} · ${name}\nCategory: ${INT.cat} (${INT.jur})\nLead: ${P[INT.lead].n}\n\nDeadlines calendared:\n${dl.map(x=>'• '+fmtY(x.d)+' · '+x.t).join('\n')}\n\nReminders will go out at 30/14/7/3/1 days before each one.`,st:'Queued',at:'Today '+nowT(),cl:0});
+ if($('#n2').checked)O.unshift({to:m.ce,subj:`Welcome to Hartwell & Reyes: ${name}`,body:`Dear ${m.client},\n\nThank you for choosing Hartwell & Reyes LLP. ${P[INT.lead].n} will lead your matter. We will send your engagement letter shortly and follow up to schedule a meeting.\n\nHartwell & Reyes LLP\n(sent from do-not-reply@avioura)`,st:'Needs approval',at:'Today '+nowT(),cl:1});
+ SEL=id;TAB='timeline';INT={text:'',client:'',name:'',res:null,cat:'',jur:'NJ',key:iso(T),lead:'ms',file:''};toast(`${id} created · ${dl.length} deadlines on the docket · team notified`);go('matters');
+}
+document.addEventListener('change',ev=>{
+ const t=ev.target;
+ if(['icat','ijur','ikey','ilead'].includes(t.id)){readInt();INT.cat=$('#icat').value;INT.jur=$('#ijur').value;INT.key=$('#ikey').value||iso(T);if(t.id==='icat')INT.lead=catOf(INT.cat).lead;else INT.lead=$('#ilead').value;rRes()}
+ else if(t.id==='fw'){DF.who=t.value;render()}else if(t.id==='fn'){DF.win=t.value;render()}
+ else if(t.id==='file'&&t.files[0])readFile(t.files[0]);
+});
+function readFile(f){INT.file='File: '+f.name;if(/\.(txt|eml|md|csv)$/i.test(f.name)){const r=new FileReader();r.onload=()=>{readInt();INT.text=String(r.result).slice(0,20000);if(!INT.name)INT.name=f.name.replace(/\.[^.]+$/,'');render();analyze()};r.readAsText(f)}else{readInt();render();toast('Saved '+f.name+'. Paste its text to analyze it in this demo')}}
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('hot')}});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('hot');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])}});
+document.addEventListener('submit',ev=>{
+ ev.preventDefault();const f=ev.target;
+ if(f.id==='cf'){const i=$('#ci'),x=i.value.trim();if(!x)return;(C[CH]=C[CH]||[]).push({by:ME,t:nowT(),x});render();$('#ci').focus();
+  if(CH.startsWith('dm-')){const k=CH.slice(3),ch=CH;setTimeout(()=>{C[ch].push({by:k,t:nowT(),x:['Got it, on it.','Sounds good. I will update the matter.','Thanks, I will confirm by end of day.'][C[ch].length%3]});if(V==='messages'&&CH===ch)render();else{UN[ch]=(UN[ch]||0)+1;nav()}},1400)}}
+ else if(f.id==='adddl'){const m=M.find(x=>x.id===SEL);m.ev.push({d:pIso($('#ndd').value),t:$('#ndt').value.trim(),k:'d'});toast('Deadline added and reminders scheduled');render()}
+ else if(f.id==='book'){
+  const t=$('#bt').value.trim(),d=pIso($('#bd').value),s=$('#bs').value,len=+$('#bdu').value,who=[...document.querySelectorAll('[name=bw]:checked')].map(x=>x.value),mt=$('#bm').value,k=$('#bk').value;
+  if(!who.length){$('#bkmsg').innerHTML='<div class="note">Pick at least one attendee.</div>';return}
+  const mins=x=>{const[h,mi]=x.split(':').map(Number);return h*60+mi},a1=mins(s),a2=a1+len;
+  const hit=A.filter(a=>dd(a.d)===dd(d)&&a.who.some(w=>who.includes(w))&&mins(a.s)<a2&&a1<mins(a.s)+a.m);
+  const dls=allEv().filter(x=>x.e.k==='d'&&!x.e.done&&dd(x.e.d)===dd(d)&&who.some(w=>x.m.lead===w));
+  const we=d.getDay()===0||d.getDay()===6;
+  if((hit.length||we)&&!BK.force){$('#bkmsg').innerHTML=`<div class="note">${hit.map(a=>`Conflict: <b>${esc(a.t)}</b> at ${a.s} (${a.who.filter(w=>who.includes(w)).map(w=>P[w].n).join(', ')})`).join('<br>')}${we?'<br>This date is a weekend.':''}<br><button type="button" class="btn s" style="margin-top:8px" data-act="force">Book anyway</button></div>`;return}
+  BK.force=0;A.push({d,s,m:len,t,k,mt,who});
+  O.unshift({to:who.map(w=>P[w].e).join(', '),subj:`Calendar invite: ${t}`,body:`${k} · ${fmtY(d)} at ${s} (${len} min)\nAttendees: ${who.map(w=>P[w].n).join(', ')}${mt?'\nMatter: '+mt:''}`,st:'Queued',at:'Today '+nowT(),cl:0});
+  const m=M.find(x=>x.id===mt);if(m)O.unshift({to:m.ce,subj:`Appointment confirmation: ${t}`,body:`Dear ${m.client},\n\nThis confirms your ${k.toLowerCase()} on ${fmt(d)} at ${s}.\nIf you need to reschedule, please reply to your attorney directly.\n\nHartwell & Reyes LLP\n(sent from do-not-reply@avioura)`,st:'Needs approval',at:'Today '+nowT(),cl:1});
+  W=Math.floor((dd(d)+((T.getDay()+6)%7))/7);MO=(d.getFullYear()-T.getFullYear())*12+d.getMonth()-T.getMonth();toast(`Booked${dls.length?' · heads up: '+dls.length+' deadline(s) due that day':''} · invites queued`);render()}
+});
+$('#q').addEventListener('input',e=>{QF=e.target.value;if(V!=='matters')go('matters');else render();setTimeout(()=>{const q=$('#q');q.focus()},0)});
+
+const vjlog=$('#vjlog');
+function say(h,q){if(q)vjlog.insertAdjacentHTML('beforeend',`<div class="vjq">${esc(q)}</div>`);vjlog.insertAdjacentHTML('beforeend',`<div class="vja">${h}</div>`);vjlog.scrollTop=vjlog.scrollHeight}
+function ask(q){
+ const s=q.toLowerCase(),li=l=>'<ul>'+l.map(x=>`<li><b>${fmt(x.e.d)}</b> · ${esc(x.e.t)} <small>(${x.m.id})</small></li>`).join('')+'</ul>';let h;
+ const mid=(q.match(/m-\d{4}/i)||[])[0];
+ if(mid){const m=M.find(x=>x.id.toLowerCase()===mid.toLowerCase());if(m){const o=m.ev.filter(e=>e.k==='d'&&!e.done).sort((a,b)=>a.d-b.d);h=`<b>${esc(m.name)}</b><br>${esc(m.cat)} · ${m.jur} · lead ${P[m.lead].n} · stage ${esc(m.stage)}.<br>${o.length?`Next deadline: <b>${esc(o[0].t)}</b> on ${fmt(o[0].d)} (${st(o[0])[0]}). ${o.length-1} more open.`:'No open deadlines.'}`}else h='I could not find that matter number.'}
+ else if(/overdue|late|missed/.test(s)){const l=openDl().filter(x=>dd(x.e.d)<0);h=l.length?`${l.length} overdue:`+li(l)+'I can queue reminders from the Deadlines tab.':'Nothing is overdue.'}
+ else if(/week|due|deadline/.test(s)){const l=openDl().filter(x=>dd(x.e.d)<=7);h=`${l.length} open deadlines in the next 7 days (overdue included):`+li(l)}
+ else if(/today|schedule|appoint|calendar/.test(s)){const l=A.filter(a=>dd(a.d)===0);h=l.length?'Today:<ul>'+l.map(a=>`<li><b>${a.s}</b> · ${esc(a.t)}</li>`).join('')+'</ul>':'No appointments today.'}
+ else if(/busy|load|who/.test(s)){h='Open deadlines per person:<ul>'+Object.keys(P).map(k=>`<li>${P[k].n}: ${openDl().filter(x=>x.m.lead===k||x.m.team.includes(k)).length}</li>`).join('')+'</ul>'}
+ else h='Try asking: "What\'s overdue?", "What\'s due this week?", "Today\'s schedule", "Who is busiest?" or "Summarize M-1038".';
+ say(h,q);
+}
+say(`Good ${new Date().getHours()<12?'morning':'afternoon'}, Maria. ${openDl().filter(x=>dd(x.e.d)<0).length} deadline overdue and ${openDl().filter(x=>dd(x.e.d)===0).length} due today. Ask me anything about the docket.`);
+$('#vjb').addEventListener('click',()=>{$('#vj').classList.toggle('open');$('#vji').focus()});
+$('#vjf').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const i=$('#vji');if(i.value.trim())ask(i.value.trim());i.value=''});
+route();
+}
+</script></body></html>
